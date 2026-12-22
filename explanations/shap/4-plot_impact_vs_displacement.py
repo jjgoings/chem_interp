@@ -4,8 +4,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import shap
 from sklearn.preprocessing import StandardScaler
-from tensorflow.keras.optimizers import Adam
-from keras.models import model_from_json
+from sklearn.utils import resample
+from tf_keras.optimizers import Adam
+from tf_keras.models import model_from_json
 
 MODEL = '../../model/proton_transfer_model.json'
 MODEL_WEIGHTS = '../../model/proton_transfer_model_weights.h5'
@@ -33,17 +34,17 @@ loaded_model = model_from_json(loaded_model_json)
 loaded_model.load_weights(MODEL_WEIGHTS)
 optimizer = Adam(learning_rate=0.001, beta_1=0.9, beta_2=0.999, amsgrad=False)
 loaded_model.compile(loss='mean_squared_error', optimizer=optimizer,metrics=['mse','mae'])
-loaded_model.fit(x_train, y_train, epochs=0, batch_size=128)
 print("Loaded model from disk")
 
-X_test = shap.sample(x_test,500)
+# older shap.sample drew with replacement; resample keeps the rows matched to the saved SHAP values
+X_test = resample(x_test,n_samples=500,random_state=0)
 shap_values = np.load('./data/shap_values.npy')
 assert shap_values.shape[1] == X_test.shape[0]
 print("Loaded SHAP values")
 
-X_train = shap.sample(x_train,500)
+X_train = resample(x_train,n_samples=500,random_state=0)
 explainer = shap.KernelExplainer(loaded_model.predict, X_train)
-X_test = shap.sample(x_test,500)
+X_test = resample(x_test,n_samples=500,random_state=0)
 
 # Convert back to chemical, unscaled, units, i.e. sqrt(amu) * Angstrom
 X_test_features = scal.inverse_transform(X_test.values)*np.sqrt(5.4857990943e-4)*0.529177211

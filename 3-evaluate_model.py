@@ -3,10 +3,10 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from utils import load_model
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Dense, Dropout, LeakyReLU
-from tensorflow.keras.optimizers import Adam
-from tensorflow.keras.callbacks import ModelCheckpoint
+from tf_keras.models import Sequential
+from tf_keras.layers import Dense, Dropout, LeakyReLU
+from tf_keras.optimizers import Adam
+from tf_keras.callbacks import ModelCheckpoint
 
 MODEL = './model/proton_transfer_model.json'
 MODEL_WEIGHTS = './model/proton_transfer_model_weights.h5'
@@ -24,8 +24,6 @@ y_valid = pd.read_csv('data/processed/y_valid.csv',index_col=0)
 # evaluate loaded model on test data
 optimizer = Adam(learning_rate=0.001, beta_1=0.9, beta_2=0.999, amsgrad=False)
 loaded_model.compile(loss='mean_squared_error', optimizer=optimizer,metrics=['mse','mae'])
-
-loaded_model.fit(x_train, y_train, validation_data=(x_valid,y_valid), epochs=0, batch_size=256)
 
 y_predict = loaded_model.predict(x_test)
 

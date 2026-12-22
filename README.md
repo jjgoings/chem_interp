@@ -30,6 +30,10 @@ SHAP is additive -- it tells you how much a feature contributed to a model predi
 
 If the two approaches identify features as being important, there's probably good reason to investigate further.
 
+Requirements: `numpy pandas matplotlib "scikit-learn<1.10" tensorflow tf_keras shap eli5` (eli5 does not
+support scikit-learn 1.10 yet). The saved models are in
+Keras 2 format, hence `tf_keras` (the legacy Keras 2 package) rather than the Keras 3 that ships with TensorFlow.
+
 Directory structure:
 ```
 .

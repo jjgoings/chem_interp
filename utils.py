@@ -1,5 +1,5 @@
 """ Utilities to help manipulate models """
-from tensorflow.keras.models import model_from_json
+from tf_keras.models import model_from_json
 
 def load_model(model_json_file, model_weights_file):
     with open(model_json_file, 'r') as model_architecture:

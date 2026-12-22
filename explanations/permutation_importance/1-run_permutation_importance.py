@@ -1,7 +1,7 @@
 """ Perform the permutation importance tests on the trained proton transfer model """
 import pandas as pd
-from keras.models import model_from_json
-from keras.wrappers.scikit_learn import KerasRegressor
+from tf_keras.models import model_from_json
+from sklearn.base import BaseEstimator, RegressorMixin
 import eli5
 from eli5.sklearn import PermutationImportance
 from eli5.formatters.as_dataframe import format_as_dataframe
@@ -30,8 +30,18 @@ def base_model():
     model.compile(loss='mean_squared_error', optimizer='adam', metrics=['mse','mae'])
     return model
 
-model = KerasRegressor(build_fn=base_model, epochs=0)
-model.fit(x_train, y_train) # doesn't actually fit since epochs=0, but needed to load model properly
+class PretrainedRegressor(RegressorMixin, BaseEstimator):
+    """ Stands in for the old KerasRegressor wrapper, which Keras removed """
+    def fit(self, x, y):
+        self.model_ = base_model()
+        return self
+    def predict(self, x):
+        return self.model_.predict(x, verbose=0)
+    def score(self, x, y):
+        return -self.model_.evaluate(x, y, verbose=0)[0]  # negative loss, as in KerasRegressor
+
+model = PretrainedRegressor()
+model.fit(x_train, y_train) # doesn't actually fit, just loads the trained model
 
 # There is some debate whether you should use train or valid for explaining ... we use test data
 # but results don't really change if you use valid ... feel free to play around
