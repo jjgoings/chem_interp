@@ -3,9 +3,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from utils import save_model
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Dense, Dropout, LeakyReLU
-from tensorflow.keras.optimizers import Adam
+from tf_keras.models import Sequential
+from tf_keras.layers import Dense, Dropout, LeakyReLU
+from tf_keras.optimizers import Adam
 
 NUM_NEURONS = 768
 DROPOUT = 0.25

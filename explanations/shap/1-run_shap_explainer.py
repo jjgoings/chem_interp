@@ -2,8 +2,9 @@
 import numpy as np
 import pandas as pd
 import shap
-from tensorflow.keras.optimizers import Adam
-from keras.models import model_from_json
+from sklearn.utils import resample
+from tf_keras.optimizers import Adam
+from tf_keras.models import model_from_json
 
 MODEL = '../../model/proton_transfer_model.json'
 MODEL_WEIGHTS = '../../model/proton_transfer_model_weights.h5'
@@ -28,13 +29,14 @@ print("Loaded model from disk")
 optimizer = Adam(learning_rate=0.001, beta_1=0.9, beta_2=0.999, amsgrad=False)
 loaded_model.compile(loss='mean_squared_error', optimizer=optimizer,metrics=['mse','mae'])
 
-loaded_model.fit(x_train, y_train, validation_data=(x_valid,y_valid), epochs=0, batch_size=64)
-
-X_train = shap.sample(x_train,500)
-X_test = shap.sample(x_test,500)
+# older shap.sample drew with replacement; resample keeps the rows matched to the saved SHAP values
+X_train = resample(x_train,n_samples=500,random_state=0)
+X_test = resample(x_test,n_samples=500,random_state=0)
 
 print('Doing explainer...')
 explainer = shap.KernelExplainer(loaded_model.predict, X_train)
 print('Doing SHAP values...')
 shap_values = explainer.shap_values(X_test,l1_reg = "num_features(144)")
-np.save('./data/shap_values.npy',np.asarray(shap_values),allow_pickle=False)
+# newer shap puts the output axis last; move it first, as before: (1, samples, modes)
+shap_values = np.moveaxis(np.asarray(shap_values),-1,0)
+np.save('./data/shap_values.npy',shap_values,allow_pickle=False)

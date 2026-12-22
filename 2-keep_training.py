@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from utils import load_model, save_model
-from tensorflow.keras.optimizers import Adam
-from tensorflow.keras.callbacks import ModelCheckpoint
+from tf_keras.optimizers import Adam
+from tf_keras.callbacks import ModelCheckpoint
 
 MODEL = './model/proton_transfer_model.json'
 MODEL_WEIGHTS = './model/proton_transfer_model_weights.h5'

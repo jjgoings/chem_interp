@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import shap
+from sklearn.utils import resample
 
 # Load processed data sets
 x_train = pd.read_csv('../../data/processed/x_train.csv',index_col=0)
@@ -13,7 +14,8 @@ y_test  = pd.read_csv('../../data/processed/y_test.csv',index_col=0)
 y_valid = pd.read_csv('../../data/processed/y_valid.csv',index_col=0)
 print("Loaded processed data")
 
-X_test = shap.sample(x_test,500)
+# older shap.sample drew with replacement; resample keeps the rows matched to the saved SHAP values
+X_test = resample(x_test,n_samples=500,random_state=0)
 X_test.columns = [i[1:] for i in X_test.columns]
 shap_values = np.load('./data/shap_values.npy')
 assert shap_values.shape[1] == X_test.shape[0]
